@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  ...(process.env.PAGES_BASE_PATH !== undefined && {
+    output: "export" as const,
+    basePath: process.env.PAGES_BASE_PATH,
+    trailingSlash: true,
+    images: { unoptimized: true },
+  }),
   experimental: {
     agentFeedback: true,
   },
