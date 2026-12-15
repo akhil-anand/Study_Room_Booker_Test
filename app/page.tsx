@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { toast } from "sonner";
 import { HugeiconsIcon as Icon } from "@hugeicons/react";
 import { BookOpen01Icon, Bookmark01Icon, Calendar03Icon, Clock01Icon, UserGroupIcon, Location01Icon, Cancel01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
@@ -35,11 +36,10 @@ export default function Home() {
   const [people,setPeople] = useState(0);
   const [selected,select] = useState<number|null>(null);
   const [hour,setHour] = useState(0);
-  const [message,report] = useState("");
   useEffect(()=>{
     function sync(){
       try { setData(JSON.parse(localStorage.getItem(key) || "null") ?? empty); }
-      catch { report("Browser storage unavailable. Changes may only last this session."); }
+      catch { toast.warning("Browser storage unavailable. Changes may only last this session."); }
     }
     const init = setTimeout(()=>{
       sync();
@@ -54,8 +54,10 @@ export default function Home() {
   },[]);
   function save(next:Data, notice=""){
     setData(next);
-    try { localStorage.setItem(key,JSON.stringify(next)); report(notice); }
-    catch { report("Changes saved for this session only."); }
+    try {
+      localStorage.setItem(key,JSON.stringify(next));
+      if (notice) toast.success(notice);
+    } catch { toast.warning("Changes saved for this session only."); }
   }
   if(!now) return <main className="p-12">Loading rooms…</main>;
   const today = day(now);
@@ -65,12 +67,12 @@ export default function Home() {
   const visible = rooms.map((_,id)=>id).filter(id=>
     (tab!==2 || data.saved.includes(id)) && rooms[id][3]>=people && slots(id).length);
   function switchTab(i:number){
-    setTab(i); report(""); setTime(0); setPeople(0);
+    setTab(i); setTime(0); setPeople(0);
   }
   function book(id:number){
     const current = new Date();
     if(!slots(id).includes(hour) || date<day(current) || (date===day(current)&&hour<=current.getHours())){
-      setNow(current); select(null); report("That time is unavailable. Choose another slot."); return;
+      setNow(current); select(null); toast.error("That time is unavailable. Choose another slot."); return;
     }
     switchTab(1);
     save({...data,bookings:[...data.bookings,{id,date,hour}]},"Room booked successfully.");
@@ -89,12 +91,34 @@ export default function Home() {
     <main className="wrap pb-16">
       <h1>{["Find a study room","My bookings","Saved rooms"][tab]}<span className="text-primary">.</span></h1>
       <p>{["Choose a time and find a space to focus or collaborate.","Manage your reservations on this device.","Check availability for your favorite spaces."][tab]}</p>
-      {message && <div role="status" className="mt-5 bg-teal-50 text-primary p-4 rounded-xl">{message}</div>}
       {tab===1 ? <section className="grid gap-4 mt-8">
         {!data.bookings.length && <p>You have no bookings. <button className="underline" onClick={()=>switchTab(0)}>Find a room</button></p>}
         {data.bookings.map(b=><article key={JSON.stringify(b)} className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div><h3>{rooms[b.id][0]}</h3><p>{b.date} · {label(b.hour)} – {label(b.hour+1)}</p></div>
-          <Button variant="destructive" onClick={()=>{if(window.confirm("Cancel this reservation?"))save({...data, bookings:data.bookings.filter(x=>x!==b)},"Reservation cancelled.")}}>Cancel booking</Button>
+          <Dialog.Root>
+            <Dialog.Trigger asChild>
+              <Button variant="destructive">Cancel booking</Button>
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="fixed inset-0 bg-black/40 backdrop-blur-sm" />
+              <Dialog.Content className="panel">
+                <Dialog.Title className="text-2xl font-bold">Cancel booking?</Dialog.Title>
+                <Dialog.Description className="mt-2">
+                  This will release {rooms[b.id][0]} on {b.date} from {label(b.hour)} to {label(b.hour+1)}.
+                </Dialog.Description>
+                <div className="mt-6 flex flex-wrap justify-end gap-2">
+                  <Dialog.Close asChild>
+                    <Button variant="outline">Keep booking</Button>
+                  </Dialog.Close>
+                  <Dialog.Close asChild>
+                    <Button variant="destructive" onClick={() => save({
+                      ...data, bookings: data.bookings.filter(x => x !== b)
+                    }, "Booking cancelled.")}>Cancel booking</Button>
+                  </Dialog.Close>
+                </div>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
         </article>)}
       </section> : <>
         <section className="filters grid sm:grid-cols-3">
@@ -118,7 +142,8 @@ export default function Home() {
               <div className="relative overflow-hidden">
                 <Room id={id}/>
                 <button className="absolute right-4 top-4 rounded-full bg-white p-2 shadow-sm text-primary hover:scale-110 transition" aria-label={"Save "+name} aria-pressed={saved}
-                  onClick={()=>save({...data,saved:saved?data.saved.filter(i=>i!==id):[...data.saved,id]})}>
+                  onClick={()=>save({...data,saved:saved?data.saved.filter(i=>i!==id):[...data.saved,id]},
+                    saved ? name + " removed from saved rooms." : name + " saved.")}>
                   <Icon icon={Bookmark01Icon} size={19} fill={saved?"currentColor":"none"}/>
                 </button>
               </div>
