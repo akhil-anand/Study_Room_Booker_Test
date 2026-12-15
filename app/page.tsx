@@ -7,6 +7,7 @@ import { HugeiconsIcon as Icon } from "@hugeicons/react";
 import { BookOpen01Icon, Bookmark01Icon, Calendar03Icon, Clock01Icon, UserGroupIcon, Location01Icon, Cancel01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { Room } from "./room";
+import { DemoLogin, sessionKey, demoEmail } from "./demo-login";
 
 const rooms = [
   ["Willow Room", "Central Library", 2, 4, "Whiteboard"],
@@ -28,6 +29,42 @@ const empty:Data = { saved:[], bookings:[] };
 const tabs = ["Find a room","My bookings","Saved"];
 
 export default function Home() {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    function restore() {
+      try {
+        setSignedIn(localStorage.getItem(sessionKey) === demoEmail);
+      } catch {
+        setSignedIn(false);
+      }
+    }
+    const timer = setTimeout(restore, 0);
+    function onStorage(event: StorageEvent) {
+      if (event.key === sessionKey || event.key === null) restore();
+    }
+    window.addEventListener("storage", onStorage);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  function signOut() {
+    toast.dismiss();
+    try {
+      localStorage.removeItem(sessionKey);
+    } catch {
+      toast.warning("Could not clear the saved session. Check your browser storage settings.");
+    }
+    setSignedIn(false);
+  }
+
+  if (signedIn === null) return null;
+  if (!signedIn) return <DemoLogin onSuccess={() => setSignedIn(true)} />;
+  return <Dashboard onSignOut={signOut} />;
+}
+
+function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   const [now, setNow] = useState<Date>();
   const [data,setData] = useState<Data>(empty);
   const [tab,setTab] = useState(0);
@@ -86,7 +123,7 @@ export default function Home() {
       <nav className="flex max-sm:order-last max-sm:w-full justify-between sm:gap-8">
         {tabs.map((t,i)=><button key={t} aria-current={tab===i?"page":undefined} onClick={()=>switchTab(i)}>{t}</button>)}
       </nav>
-      <span className="rounded-full bg-[#e1eee9] text-primary font-bold px-3 py-2 text-sm">AA</span>
+      <Button variant="ghost" className="px-2 text-primary" onClick={onSignOut}>Sign out</Button>
     </div></header>
     <main className="wrap pb-16">
       <h1>{["Find a study room","My bookings","Saved rooms"][tab]}<span className="text-primary">.</span></h1>
