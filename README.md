@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Study Room Booker
 
-## Getting Started
+Find a room that fits your group and schedule.
 
-First, run the development server:
+[![GitHub stars](https://img.shields.io/github/stars/akhil-anand/Study_Room_Booker_Test?style=flat&color=087e75)](https://github.com/akhil-anand/Study_Room_Booker_Test/stargazers) [![GitHub forks](https://img.shields.io/github/forks/akhil-anand/Study_Room_Booker_Test?style=flat&color=3857a6)](https://github.com/akhil-anand/Study_Room_Booker_Test/forks)
+
+**[Open the live demo](https://akhil-anand.github.io/Study_Room_Booker_Test/)** · [Akhil’s project collection](https://github.com/akhil-anand/akhil-anand)
+
+[![Room finder with time and group size filters](docs/preview.jpg)](https://akhil-anand.github.io/Study_Room_Booker_Test/)
+
+Sign in with the sample account shown on the page. Choose a date, start time and capacity. Book a room and check **My bookings**. This browser demo uses sample rooms and makes no real reservations.
+
+**Built with** TypeScript · Next.js · React · Local storage
+
+## Run locally
+
+Use Node.js 24 and npm.
 
 ```bash
+git clone https://github.com/akhil-anand/Study_Room_Booker_Test.git
+cd Study_Room_Booker_Test
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). Use sample data in this browser-based demo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Check your changes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `npm run lint` and `npm run build` before submitting a change. For a UI change, include a screenshot and the steps to reproduce the new behavior.
